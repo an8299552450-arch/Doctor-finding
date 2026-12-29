@@ -155,5 +155,18 @@ $('fSave').onclick = () => {
     } else done();
   }
 };
-
+const delBtn = document.createElement('button');
+delBtn.textContent = 'Photo delete karein';
+delBtn.style.cssText = 'width:100%;padding:14px;margin-top:10px;border:0;border-radius:10px;background:#d93025;color:#fff;font-size:16px;';
+$('viewer').appendChild(delBtn);
+delBtn.onclick = () => {
+  const n = brands[idx];
+  if (!db.images[n]) return alert('Ye photo app se nahi daali gayi, isliye yahan se delete nahi hogi.');
+  if (confirm(n + ' ki photo hatani hai?')) {
+    delete db.images[n];
+    save();
+    openViewer(idx, false);
+  }
+};
 showHome();
+
