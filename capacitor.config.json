@@ -1,0 +1,8 @@
+{
+  "appId": "com.doctorfinding.app",
+  "appName": "Doctor Finding",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
