@@ -1,0 +1,17 @@
+{
+  "name": "doctor-finding-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android APK wrapper for Doctor Finding",
+  "scripts": {
+    "build": "node scripts/copy-web.js",
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
