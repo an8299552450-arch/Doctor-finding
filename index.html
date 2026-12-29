@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doctor Brand App</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="home" class="screen">
+  <h1>Doctor Brands</h1>
+  <input id="search" type="search" placeholder="Doctor ka naam likhein">
+  <div id="chips"></div>
+  <div id="doctorList"></div>
+</div>
+<div id="doctor" class="screen hidden">
+  <button class="back" onclick="showHome()">&larr; Back</button>
+  <h2 id="docName"></h2>
+  <p id="docCat"></p>
+  <div id="brandList"></div>
+</div>
+<div id="viewer" class="screen hidden">
+  <button class="back" onclick="closeViewer()">&larr; Back</button>
+  <h2 id="brandName"></h2>
+  <div id="imgBox"><img id="brandImg" alt=""></div>
+  <p id="counter"></p>
+  <p class="hint">Swipe left/right. Image par tap karke zoom karein.</p>
+</div>
+<div id="addPanel" class="screen hidden">
+  <button class="back" onclick="showHome()">&larr; Back</button>
+  <h2 id="addTitle"></h2>
+  <input id="fName" placeholder="Naam">
+  <select id="fCat"></select>
+  <input id="fImg" type="file" accept="image/*">
+  <button id="fSave">Save</button>
+</div>
+<nav>
+  <button onclick="showHome()">Home</button>
+  <button onclick="openAdd('doctor')">+ Doctor</button>
+  <button onclick="openAdd('brand')">+ Brand</button>
+</nav>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
