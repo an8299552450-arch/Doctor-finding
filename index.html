@@ -34,7 +34,7 @@
  <button class="back" onclick="showHome()">← Dashboard</button><p class="eyebrow">DAILY FIELD REPORT</p><h2>WhatsApp Daily Report</h2><p class="muted">Fill today's reminder plan, call plan and pharmacy visits. Doctor brands are added from the saved doctor profile.</p>
  <div class="form-card">
   <label for="reportDate">Report date</label><input id="reportDate" type="date">
-  <label for="reminderNames">REMINDER PLAN <span class="muted">(one entry per line)</span></label><textarea id="reminderNames" rows="3" placeholder="Dr. Binod Kumar Singh KK&#10;Apex Hospital"></textarea>
+  <label for="reminderNames">REMINDER PLAN <span class="muted">(one entry per line)</span></label><textarea id="reminderNames" rows="3" placeholder="Dr. Binod Kumar Singh KK&#10;Apex Hospital"></textarea><div id="reminderSuggestions" class="suggestions hidden" role="listbox"></div>
   <label for="reportNames">CALL PLAN – Doctor names <span class="muted">(type to see suggestions; select a doctor)</span></label><textarea id="reportNames" rows="4" placeholder="Start typing a doctor name…"></textarea><div id="doctorSuggestions" class="suggestions hidden" role="listbox"></div>
   <p class="muted">Select a suggestion to add the doctor. The saved brands for each selected doctor will be included automatically.</p>
   <label for="pharmacyNames">PHARMACY VISIT <span class="muted">(one pharmacy per line)</span></label><textarea id="pharmacyNames" rows="3" placeholder="Shrishti Medicals&#10;Medical Drug House"></textarea>
