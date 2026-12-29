@@ -1,45 +1,40 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Doctor Brand App</title>
-<link rel="stylesheet" href="style.css">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09070f"><title>Doctor Brands</title><link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="home" class="screen">
-  <h1>Doctor Brands</h1>
-  <input id="search" type="search" placeholder="Doctor ka naam likhein">
-  <div id="chips"></div>
-  <div id="doctorList"></div>
-</div>
-<div id="doctor" class="screen hidden">
-  <button class="back" onclick="showHome()">&larr; Back</button>
-  <h2 id="docName"></h2>
-  <p id="docCat"></p>
-  <div id="brandList"></div>
-</div>
-<div id="viewer" class="screen hidden">
-  <button class="back" onclick="closeViewer()">&larr; Back</button>
-  <h2 id="brandName"></h2>
-  <div id="imgBox"><img id="brandImg" alt=""></div>
-  <p id="counter"></p>
-  <p class="hint">Swipe left/right. Image par tap karke zoom karein.</p>
-</div>
-<div id="addPanel" class="screen hidden">
-  <button class="back" onclick="showHome()">&larr; Back</button>
-  <h2 id="addTitle"></h2>
-  <input id="fName" placeholder="Naam">
-  <select id="fCat"></select>
-  <input id="fImg" type="file" accept="image/*">
-  <button id="fSave">Save</button>
-</div>
-<nav>
-  <button onclick="showHome()">Home</button>
-  <button onclick="openAdd('doctor')">+ Doctor</button>
-  <button onclick="openAdd('brand')">+ Brand</button>
-</nav>
-<script src="data.js"></script>
-<script src="app.js"></script>
-</body>
-</html>
+<header class="topbar"><div class="brandmark">DB</div><div><p class="eyebrow">DOCTOR BRAND MANAGER</p><h1>Doctor <span>Brands</span></h1></div><div class="top-spacer"></div><span class="live-dot">LOCAL DATABASE</span></header>
+<main>
+<section id="home" class="screen">
+ <div class="page-heading"><div><p class="eyebrow">DIRECTORY</p><h2>Doctors</h2><p class="muted">Find doctors and manage their associated brands.</p></div><button class="primary" onclick="openAdd('doctor')">＋ Add doctor</button></div>
+ <input id="search" class="search" type="search" placeholder="Search doctor name…" aria-label="Search doctors">
+ <div id="chips" class="chips"></div><div id="doctorList" class="doctor-grid"></div>
+</section>
+<section id="doctor" class="screen hidden">
+ <button class="back" onclick="showHome()">← All doctors</button>
+ <div class="page-heading"><div><p class="eyebrow">DOCTOR PROFILE</p><h2 id="docName"></h2><p id="docCat" class="muted"></p></div><button class="secondary" onclick="editCurrentDoctor()">Edit doctor</button></div>
+ <div class="section-heading"><div><h3>Associated brands</h3><p class="muted">Brands linked to this doctor.</p></div><span id="brandCount" class="count-pill"></span></div>
+ <div class="inline-add"><input id="docBrandName" placeholder="Enter a brand name" aria-label="New brand name"><button class="primary" onclick="addBrandToCurrentDoctor()">＋ Add brand</button></div>
+ <div id="brandList" class="brand-grid"></div>
+</section>
+<section id="viewer" class="screen hidden">
+ <button class="back" onclick="closeViewer()">← Back to brands</button><h2 id="brandName"></h2><div id="imgBox"><img id="brandImg" alt="Brand photo"></div><p id="counter" class="muted center"></p><p class="hint">Swipe left/right to browse. Tap image to zoom.</p>
+</section>
+<section id="addPanel" class="screen hidden">
+ <button class="back" onclick="showHome()">← Back</button><p class="eyebrow">DIRECTORY MANAGEMENT</p><h2 id="addTitle"></h2>
+ <div class="form-card"><label for="fName">Name</label><input id="fName" placeholder="Enter name">
+ <label for="fCat">Specialty / category</label><select id="fCat"></select>
+ <label for="fDoctorBrands">Brands for this doctor <span class="muted">(optional; separate with commas or new lines)</span></label><textarea id="fDoctorBrands" rows="4" placeholder="Brand one, Brand two"></textarea>
+ <div id="imageField"><label for="fImg">Brand image (optional)</label><input id="fImg" type="file" accept="image/*"></div>
+ <button id="fSave" class="primary full">Save changes</button></div>
+</section>
+<section id="reports" class="screen hidden">
+ <button class="back" onclick="showHome()">← Dashboard</button><p class="eyebrow">EXPORT & REPORTS</p><h2>Doctor brand report</h2><p class="muted">Enter doctor names (one per line). Associated brands are collected into one copy-ready report.</p>
+ <div class="form-card"><label for="reportNames">Doctor names</label><textarea id="reportNames" rows="5" placeholder="Dr. A. Sharma&#10;Dr. B. Verma"></textarea><button class="primary full" onclick="generateReport()">Generate report</button><label for="reportOutput">Combined report</label><textarea id="reportOutput" rows="12" placeholder="Your report will appear here…" readonly></textarea><button id="copyReport" class="secondary full" onclick="copyReportText()" disabled>Copy report</button><p id="reportStatus" class="muted" role="status"></p></div>
+</section>
+</main>
+<nav class="bottom-nav"><button onclick="showHome()"><span>⌂</span>Doctors</button><button onclick="openAdd('doctor')"><span>＋</span>Add doctor</button><button onclick="openReports()"><span>▤</span>Reports</button></nav>
+<script src="data.js"></script><script src="app.js"></script>
+</body></html>
