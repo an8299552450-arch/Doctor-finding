@@ -1,7 +1,12 @@
 const KEY='doctorBrandApp.v1';
-let db=JSON.parse(localStorage.getItem(KEY)||'null')||structuredClone(DEFAULT_DATA);
+const BACKUP_KEY='doctorBrandApp.backup.v1';
+function readStoredData(key){try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):null}catch(e){return null}}
+let db=readStoredData(KEY)||readStoredData(BACKUP_KEY)||structuredClone(DEFAULT_DATA);
 db.doctors.forEach(d=>{d.customBrands=d.customBrands||[];d.hidden=d.hidden||[];});
-const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const save=()=>{const snapshot=JSON.stringify(db);localStorage.setItem(KEY,snapshot);localStorage.setItem(BACKUP_KEY,snapshot);};
+function backupToPhone(){try{const payload={app:'Doctor Finding',version:1,createdAt:new Date().toISOString(),data:db};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='doctor-finding-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);alert('Backup file created. Save it in your phone storage.');}catch(e){alert('Could not create backup: '+e.message)}}
+function restoreFromPhone(file){if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result);const incoming=parsed.data||parsed;if(!incoming||!Array.isArray(incoming.doctors)||!incoming.categories)throw new Error('This is not a valid Doctor Finding backup.');if(!confirm('Restore backup? Current doctor and brand data on this app will be replaced.'))return;db=incoming;db.doctors.forEach(d=>{d.customBrands=d.customBrands||[];d.hidden=d.hidden||[]});save();renderHome();alert('Backup restored successfully.');}catch(e){alert('Restore failed: '+e.message)}};reader.readAsText(file)}
+
 const $=id=>document.getElementById(id);
 let activeCat=null,currentDoc=null,brands=[],idx=0,zoomed=false,editing=null,brandSelectionMode=false,longPressTimer=null,suppressBrandClick=false;
 function show(id){['home','doctor','viewer','addPanel','reports'].forEach(s=>$(s).classList.toggle('hidden',s!==id));}
