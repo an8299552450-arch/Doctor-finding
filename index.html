@@ -14,10 +14,10 @@
 </section>
 <section id="doctor" class="screen hidden">
  <button class="back" onclick="showHome()">← All doctors</button>
- <div class="page-heading"><div><p class="eyebrow">DOCTOR PROFILE</p><h2 id="docName"></h2><p id="docCat" class="muted"></p></div><button class="secondary" onclick="editCurrentDoctor()">Edit doctor</button></div>
+ <div class="page-heading"><div><p class="eyebrow">DOCTOR PROFILE</p><h2 id="docName"></h2><p id="docCat" class="muted"></p></div><div class="heading-actions"><button class="secondary" onclick="editCurrentDoctor()">Edit doctor</button><button class="remove-selected" onclick="removeCurrentDoctor()">Remove doctor</button></div></div>
  <div class="section-heading"><div><h3>Associated brands</h3><p class="muted">Brands linked to this doctor.</p></div><span id="brandCount" class="count-pill"></span></div>
- <div class="inline-add"><input id="docBrandName" placeholder="Enter a brand name" aria-label="New brand name"><button class="primary" onclick="addBrandToCurrentDoctor()">＋ Add brand</button></div>
- <div id="bulkRemoveBar" class="bulk-remove-bar hidden"><label class="select-all"><input id="selectAllBrands" type="checkbox" onchange="toggleAllBrands(this.checked)"> Select all</label><span id="selectedBrandCount">0 selected</span><button class="remove-selected" onclick="removeSelectedBrands()">Remove selected</button></div>
+ <div class="inline-add"><input id="docBrandName" list="brandNameSuggestions" placeholder="Type brand name…" aria-label="New brand name" autocomplete="off"><button class="primary" onclick="addBrandToCurrentDoctor()">＋ Add brand</button></div>
+ <div id="bulkRemoveBar" class="bulk-remove-bar hidden"><span class="selection-tip">Selection mode — long-press a brand to select</span><button type="button" class="secondary" onclick="exitBrandSelection()">Cancel</button><label class="select-all"><input id="selectAllBrands" type="checkbox" onchange="toggleAllBrands(this.checked)"> Select all</label><span id="selectedBrandCount">0 selected</span><button class="remove-selected" onclick="removeSelectedBrands()">Remove selected</button></div>
  <div id="brandList" class="brand-grid"></div>
 </section>
 <section id="viewer" class="screen hidden">
@@ -25,7 +25,7 @@
 </section>
 <section id="addPanel" class="screen hidden">
  <button class="back" onclick="showHome()">← Back</button><p class="eyebrow">DIRECTORY MANAGEMENT</p><h2 id="addTitle"></h2>
- <div class="form-card"><label for="fName">Name</label><input id="fName" placeholder="Enter name">
+ <div class="form-card"><label for="fName">Name</label><input id="fName" list="brandNameSuggestions" placeholder="Enter name"><datalist id="brandNameSuggestions"></datalist>
  <label for="fCat">Specialty / category</label><select id="fCat"></select>
  <label for="fDoctorBrands">Brands for this doctor <span class="muted">(optional; separate with commas or new lines)</span></label><textarea id="fDoctorBrands" rows="4" placeholder="Brand one, Brand two"></textarea>
  <div id="imageField"><label for="fImg">Brand image (optional)</label><input id="fImg" type="file" accept="image/*"></div>
