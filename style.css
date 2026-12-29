@@ -11,3 +11,8 @@
 .brand-grid:not(.selection-mode) .brand-card{user-select:none;touch-action:pan-y}
 .selection-tip{font-size:12px;color:#d9c5ef;flex:1 1 100%}
 .remove-selected{cursor:pointer}
+
+.backup-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 18px;padding:13px;border:1px solid #65428a;border-radius:14px;background:#171020;color:#fff}
+.backup-tools>div{display:flex;flex:1 1 100%;flex-direction:column;gap:3px}
+.backup-tools small{font-size:12px;color:#bca9ce}
+.backup-tools button{flex:1 1 110px}
