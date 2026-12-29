@@ -31,8 +31,17 @@
  <button id="fSave" class="primary full">Save changes</button></div>
 </section>
 <section id="reports" class="screen hidden">
- <button class="back" onclick="showHome()">← Dashboard</button><p class="eyebrow">EXPORT & REPORTS</p><h2>Doctor brand report</h2><p class="muted">Enter doctor names (one per line). Associated brands are collected into one copy-ready report.</p>
- <div class="form-card"><label for="reportNames">Doctor names</label><textarea id="reportNames" rows="5" placeholder="Start typing a doctor name…"></textarea><div id="doctorSuggestions" class="suggestions hidden" role="listbox" aria-label="Doctor name suggestions"></div><p class="muted">Suggestions appear as you type. Select a doctor to add them to the report.</p><button class="primary full" onclick="generateReport()">Generate report</button><label for="reportOutput">Combined report</label><textarea id="reportOutput" rows="12" placeholder="Your report will appear here…" readonly></textarea><button id="copyReport" class="secondary full" onclick="copyReportText()" disabled>Copy report</button><p id="reportStatus" class="muted" role="status"></p></div>
+ <button class="back" onclick="showHome()">← Dashboard</button><p class="eyebrow">DAILY FIELD REPORT</p><h2>WhatsApp Daily Report</h2><p class="muted">Fill today's reminder plan, call plan and pharmacy visits. Doctor brands are added from the saved doctor profile.</p>
+ <div class="form-card">
+  <label for="reportDate">Report date</label><input id="reportDate" type="date">
+  <label for="reminderNames">REMINDER PLAN <span class="muted">(one entry per line)</span></label><textarea id="reminderNames" rows="3" placeholder="Dr. Binod Kumar Singh KK&#10;Apex Hospital"></textarea>
+  <label for="reportNames">CALL PLAN – Doctor names <span class="muted">(type to see suggestions; select a doctor)</span></label><textarea id="reportNames" rows="4" placeholder="Start typing a doctor name…"></textarea><div id="doctorSuggestions" class="suggestions hidden" role="listbox"></div>
+  <p class="muted">Select a suggestion to add the doctor. The saved brands for each selected doctor will be included automatically.</p>
+  <label for="pharmacyNames">PHARMACY VISIT <span class="muted">(one pharmacy per line)</span></label><textarea id="pharmacyNames" rows="3" placeholder="Shrishti Medicals&#10;Medical Drug House"></textarea>
+  <button class="primary full" onclick="generateReport()">Generate WhatsApp report</button>
+  <label for="reportOutput">WhatsApp-ready report</label><textarea id="reportOutput" rows="18" placeholder="Your formatted daily report will appear here…" readonly></textarea>
+  <button id="copyReport" class="secondary full" onclick="copyReportText()" disabled>Copy report for WhatsApp</button><p id="reportStatus" class="muted" role="status"></p>
+ </div>
 </section>
 </main>
 <nav class="bottom-nav"><button onclick="showHome()"><span>⌂</span>Doctors</button><button onclick="openAdd('doctor')"><span>＋</span>Add doctor</button><button onclick="openReports()"><span>▤</span>Reports</button></nav>
