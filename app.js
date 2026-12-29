@@ -1,172 +1,31 @@
-const KEY = 'doctorBrandApp.v1';
-let db = JSON.parse(localStorage.getItem(KEY) || 'null') || structuredClone(DEFAULT_DATA);
-const save = () => localStorage.setItem(KEY, JSON.stringify(db));
-const $ = id => document.getElementById(id);
-let activeCat = null, currentDoc = null, brands = [], idx = 0, zoomed = false;
-let editing = null;
-
-function show(id) {
-  ['home', 'doctor', 'viewer', 'addPanel'].forEach(s =>
-    $(s).classList.toggle('hidden', s !== id));
-}
-function depth() { return (history.state && history.state.d) || 0; }
-function push(s) { history.pushState({ s, d: depth() + 1 }, ''); }
-history.replaceState({ s: 'home', d: 0 }, '');
-
-window.addEventListener('popstate', e => {
-  const s = (e.state && e.state.s) || 'home';
-  if (s === 'home') { show('home'); renderHome(); }
-  else if (s === 'doctor') openDoctor(currentDoc, false);
-  else if (s === 'viewer') openViewer(idx, false);
-  else show('addPanel');
-});
-
-function showHome() {
-  const n = depth();
-  if (n > 0) history.go(-n);
-  else { show('home'); renderHome(); }
-}
-function closeViewer() { history.back(); }
-
-function renderChips() {
-  const cats = Object.keys(db.categories);
-  $('chips').innerHTML = '';
-  ['All', ...cats].forEach(c => {
-    const b = document.createElement('button');
-    b.className = 'chip' + ((c === 'All' ? !activeCat : activeCat === c) ? ' active' : '');
-    b.textContent = c;
-    b.onclick = () => { activeCat = c === 'All' ? null : c; renderHome(); };
-    $('chips').appendChild(b);
-  });
-}
-
-function renderHome() {
-  renderChips();
-  const q = $('search').value.trim().toLowerCase();
-  const list = db.doctors.filter(d =>
-    (!activeCat || d.categories.includes(activeCat)) && d.name.toLowerCase().includes(q));
-  $('doctorList').innerHTML = '';
-  list.forEach(d => {
-    const r = document.createElement('div');
-    r.className = 'row';
-    r.innerHTML = `<div><b>${d.name}</b><small>${d.categories.join(' + ')}</small></div>
-      <div class="acts"><button data-e>&#9998;</button><button data-d>&#128465;</button></div>`;
-    r.firstElementChild.onclick = () => openDoctor(d, true);
-    r.querySelector('[data-e]').onclick = () => openAdd('doctor', d);
-    r.querySelector('[data-d]').onclick = () => {
-      if (confirm('Delete ' + d.name + '?')) {
-        db.doctors = db.doctors.filter(x => x !== d); save(); renderHome();
-      }
-    };
-    $('doctorList').appendChild(r);
-  });
-}
-$('search').addEventListener('input', renderHome);
-
-function openDoctor(d, pushIt) {
-  currentDoc = d;
-  const hidden = d.hidden || [];
-  brands = [];
-  d.categories.forEach(c => (db.categories[c] || []).forEach(n => {
-    if (!brands.includes(n) && !hidden.includes(n)) brands.push(n);
-  }));
-  $('docName').textContent = d.name;
-  $('docCat').textContent = d.categories.join(' + ') + ' | ' + brands.length + ' brands';
-  $('brandList').innerHTML = '';
-  brands.forEach((n, i) => {
-    const r = document.createElement('div');
-    r.className = 'row';
-    r.innerHTML = `<b>${n}</b><span class="acts"><button data-x>&#128465;</button> &rsaquo;</span>`;
-    r.onclick = () => openViewer(i, true);
-    r.querySelector('[data-x]').onclick = ev => {
-      ev.stopPropagation();
-      if (confirm(n + ' ko ' + d.name + ' se hatana hai?')) {
-        d.hidden = (d.hidden || []).concat(n);
-        save();
-        openDoctor(d, false);
-      }
-    };
-    $('brandList').appendChild(r);
-  });
-  if (pushIt) push('doctor');
-  show('doctor');
-}
-
-function imgFor(name) {
-  return db.images[name] || 'images/' + encodeURIComponent(name.replace(/\//g, '-')) + '.jpg';
-}
-
-function openViewer(i, pushIt) {
-  idx = i; zoomed = false;
-  $('brandName').textContent = brands[i];
-  $('brandImg').src = imgFor(brands[i]);
-  $('brandImg').style.transform = 'scale(1)';
-  $('counter').textContent = (i + 1) + ' / ' + brands.length;
-  if (pushIt) push('viewer');
-  show('viewer');
-}
-
-let sx = 0;
-$('imgBox').addEventListener('touchstart', e => sx = e.touches[0].clientX);
-$('imgBox').addEventListener('touchend', e => {
-  if (zoomed) return;
-  const dx = e.changedTouches[0].clientX - sx;
-  if (Math.abs(dx) > 60) openViewer((idx + (dx < 0 ? 1 : -1) + brands.length) % brands.length, false);
-});
-
-$('brandImg').addEventListener('click', e => {
-  const img = $('brandImg'), r = img.getBoundingClientRect();
-  zoomed = !zoomed;
-  if (zoomed) {
-    const x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
-    img.style.transformOrigin = x + '% ' + y + '%';
-    img.style.transform = 'scale(2.5)';
-  } else img.style.transform = 'scale(1)';
-});
-
-function openAdd(type, item) {
-  editing = { type, item };
-  $('addTitle').textContent = (item ? 'Edit ' : 'Naya ') + (type === 'doctor' ? 'Doctor' : 'Brand');
-  $('fName').value = item ? (type === 'doctor' ? item.name : item) : '';
-  $('fCat').innerHTML = Object.keys(db.categories).map(c => `<option>${c}</option>`).join('');
-  if (item && type === 'doctor') $('fCat').value = item.categories[0];
-  $('fImg').value = '';
-  $('fImg').style.display = type === 'brand' ? '' : 'none';
-  push('add');
-  show('addPanel');
-}
-
-$('fSave').onclick = () => {
-  const name = $('fName').value.trim(), cat = $('fCat').value;
-  if (!name) return alert('Naam likhein');
-  const { type, item } = editing;
-  const done = () => { save(); showHome(); };
-  if (type === 'doctor') {
-    if (item) { item.name = name; item.categories = [cat]; }
-    else db.doctors.push({ name, categories: [cat] });
-    done();
-  } else {
-    if (!db.categories[cat].includes(name)) db.categories[cat].push(name);
-    const f = $('fImg').files[0];
-    if (f) {
-      const rd = new FileReader();
-      rd.onload = () => { db.images[name] = rd.result; done(); };
-      rd.readAsDataURL(f);
-    } else done();
-  }
-};
-const delBtn = document.createElement('button');
-delBtn.textContent = 'Photo delete karein';
-delBtn.style.cssText = 'width:100%;padding:14px;margin-top:10px;border:0;border-radius:10px;background:#d93025;color:#fff;font-size:16px;';
-$('viewer').appendChild(delBtn);
-delBtn.onclick = () => {
-  const n = brands[idx];
-  if (!db.images[n]) return alert('Ye photo app se nahi daali gayi, isliye yahan se delete nahi hogi.');
-  if (confirm(n + ' ki photo hatani hai?')) {
-    delete db.images[n];
-    save();
-    openViewer(idx, false);
-  }
-};
+const KEY='doctorBrandApp.v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||structuredClone(DEFAULT_DATA);
+db.doctors.forEach(d=>{d.customBrands=d.customBrands||[];d.hidden=d.hidden||[];});
+const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const $=id=>document.getElementById(id);
+let activeCat=null,currentDoc=null,brands=[],idx=0,zoomed=false,editing=null;
+function show(id){['home','doctor','viewer','addPanel','reports'].forEach(s=>$(s).classList.toggle('hidden',s!==id));}
+function depth(){return(history.state&&history.state.d)||0}
+function push(s){history.pushState({s,d:depth()+1},'')}
+history.replaceState({s:'home',d:0},'');
+window.addEventListener('popstate',e=>{const s=(e.state&&e.state.s)||'home';if(s==='home'){show('home');renderHome()}else if(s==='doctor')openDoctor(currentDoc,false);else if(s==='viewer')openViewer(idx,false);else if(s==='reports')openReports(false);else show('addPanel')});
+function showHome(){const n=depth();if(n>0)history.go(-n);else{show('home');renderHome()}}
+function closeViewer(){history.back()}
+function renderChips(){const cats=Object.keys(db.categories);$('chips').innerHTML='';['All',...cats].forEach(c=>{const b=document.createElement('button');b.className='chip'+((c==='All'?!activeCat:activeCat===c)?' active':'');b.textContent=c;b.onclick=()=>{activeCat=c==='All'?null:c;renderHome()};$('chips').appendChild(b)})}
+function renderHome(){renderChips();const q=$('search').value.trim().toLowerCase();const list=db.doctors.filter(d=>(!activeCat||d.categories.includes(activeCat))&&d.name.toLowerCase().includes(q));$('doctorList').innerHTML='';if(!list.length){$('doctorList').innerHTML='<p class="empty">No doctors found. Add a doctor to get started.</p>';return}list.forEach(d=>{const r=document.createElement('article');r.className='doctor-card';const count=getDoctorBrands(d).length;r.innerHTML='<div class="doctor-card-main"><span class="doctor-avatar">✚</span><div><b></b><small></small></div></div><span class="card-arrow">›</span>';r.querySelector('b').textContent=d.name;r.querySelector('small').textContent=d.categories.join(' · ')+'  /  '+count+' brands';r.onclick=()=>openDoctor(d,true);$('doctorList').appendChild(r)})}
+$('search').addEventListener('input',renderHome);
+function getDoctorBrands(d){const all=[];d.categories.forEach(c=>(db.categories[c]||[]).forEach(n=>{if(!all.includes(n))all.push(n)}));(d.customBrands||[]).forEach(n=>{if(!all.includes(n))all.push(n)});return all.filter(n=>!(d.hidden||[]).includes(n))}
+function openDoctor(d,pushIt){currentDoc=d;brands=getDoctorBrands(d);$('docName').textContent=d.name;$('docCat').textContent=d.categories.join(' + ');$('brandCount').textContent=brands.length+' brands';$('brandList').innerHTML='';if(!brands.length)$('brandList').innerHTML='<p class="empty">No brands yet. Add the first brand above.</p>';brands.forEach((n,i)=>{const r=document.createElement('div');r.className='brand-card';const name=document.createElement('b');name.textContent=n;const actions=document.createElement('div');actions.className='brand-actions';const view=document.createElement('button');view.className='brand-pill';view.textContent='View';view.onclick=()=>openViewer(i,true);const remove=document.createElement('button');remove.className='remove-brand';remove.textContent='Remove';remove.onclick=()=>{if(confirm('Remove '+n+' from '+d.name+'?')){d.hidden.push(n);save();openDoctor(d,false)}};actions.append(view,remove);r.append(name,actions);$('brandList').appendChild(r)});if(pushIt)push('doctor');show('doctor')}
+function editCurrentDoctor(){openAdd('doctor',currentDoc)}
+function addBrandToCurrentDoctor(){const n=$('docBrandName').value.trim();if(!n)return alert('Enter a brand name');if(brands.some(x=>x.toLowerCase()===n.toLowerCase()))return alert('This doctor already has this brand');currentDoc.customBrands=currentDoc.customBrands||[];currentDoc.customBrands.push(n);currentDoc.hidden=(currentDoc.hidden||[]).filter(x=>x!==n);$('docBrandName').value='';save();openDoctor(currentDoc,false)}
+function imgFor(name){return db.images[name]||'images/'+encodeURIComponent(name.replace(/\\//g,'-'))+'.jpg'}
+function openViewer(i,pushIt){if(!brands.length)return;idx=i;zoomed=false;$('brandName').textContent=brands[i];$('brandImg').src=imgFor(brands[i]);$('brandImg').style.transform='scale(1)';$('counter').textContent=(i+1)+' / '+brands.length;if(pushIt)push('viewer');show('viewer')}
+let sx=0;$('imgBox').addEventListener('touchstart',e=>sx=e.touches[0].clientX);$('imgBox').addEventListener('touchend',e=>{if(zoomed)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>60)openViewer((idx+(dx<0?1:-1)+brands.length)%brands.length,false)});
+$('brandImg').addEventListener('click',e=>{const img=$('brandImg'),r=img.getBoundingClientRect();zoomed=!zoomed;if(zoomed){const x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;img.style.transformOrigin=x+'% '+y+'%';img.style.transform='scale(2.5)'}else img.style.transform='scale(1)'});
+function openAdd(type,item){editing={type,item};$('addTitle').textContent=(item?'Edit ':'Add ')+(type==='doctor'?'doctor':'brand');$('fName').value=item?(type==='doctor'?item.name:item):'';$('fCat').innerHTML=Object.keys(db.categories).map(c=>'<option></option>').join('');[...$('fCat').options].forEach((o,i)=>o.textContent=Object.keys(db.categories)[i]);if(item&&type==='doctor')$('fCat').value=item.categories[0];$('fDoctorBrands').value=item&&type==='doctor'?(item.customBrands||[]).join(', '):'';$('fDoctorBrands').parentElement.style.display=type==='doctor'?'':'none';$('imageField').style.display=type==='brand'?'':'none';$('fImg').value='';push('add');show('addPanel')}
+$('fSave').onclick=()=>{const name=$('fName').value.trim(),cat=$('fCat').value;if(!name)return alert('Enter a name');const{type,item}=editing;if(type==='doctor'){const extras=[...new Set($('fDoctorBrands').value.split(/[,,\\n]/).map(x=>x.trim()).filter(Boolean))];if(item){item.name=name;item.categories=[cat];item.customBrands=extras;item.hidden=item.hidden||[]}else db.doctors.push({name,categories:[cat],customBrands:extras,hidden:[]});save();showHome()}else{if(!db.categories[cat].includes(name))db.categories[cat].push(name);const f=$('fImg').files[0];const done=()=>{save();showHome()};if(f){const rd=new FileReader();rd.onload=()=>{db.images[name]=rd.result;done()};rd.readAsDataURL(f)}else done()}};
+function openReports(pushIt=true){if(pushIt)push('reports');show('reports')}
+function generateReport(){const entered=$('reportNames').value.split(/\\n/).map(x=>x.trim()).filter(Boolean);if(!entered.length)return alert('Enter at least one doctor name');const out=['DOCTOR BRAND REPORT',''];entered.forEach((name,i)=>{const d=db.doctors.find(x=>x.name.toLowerCase()===name.toLowerCase())||db.doctors.find(x=>x.name.toLowerCase().includes(name.toLowerCase()));out.push((i+1)+'. '+name);if(!d)out.push('   - Doctor not found');else{const bs=getDoctorBrands(d);if(bs.length)bs.forEach(b=>out.push('   - '+b));else out.push('   - No brands added')}out.push('')});$('reportOutput').value=out.join('\\n');$('copyReport').disabled=false;$('reportStatus').textContent='Report generated. Check names and brands before sharing.'}
+async function copyReportText(){const v=$('reportOutput').value;if(!v)return;try{await navigator.clipboard.writeText(v);$('reportStatus').textContent='Report copied to clipboard.'}catch(e){$('reportOutput').select();document.execCommand('copy');$('reportStatus').textContent='Report copied. You can paste it now.'}}
+const delBtn=document.createElement('button');delBtn.className='secondary full';delBtn.textContent='Delete saved photo';$('viewer').appendChild(delBtn);delBtn.onclick=()=>{const n=brands[idx];if(!db.images[n])return alert('This photo is not saved in the app.');if(confirm('Delete photo for '+n+'?')){delete db.images[n];save();openViewer(idx,false)}};
 showHome();
-
