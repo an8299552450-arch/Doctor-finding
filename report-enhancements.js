@@ -10,7 +10,7 @@
     return [...unique.values()];
   };
   const dateKey=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
-  const prune=items=>items.map(x=>{let date=String(x.date||'').trim();if(/^\\d{2}\\/\\d{2}\\/\\d{4}$/.test(date)){const [dd,mm,yyyy]=date.split('/');date=yyyy+'-'+mm+'-'+dd}return {...x,date,savedAt:Number(x.savedAt)||0,doctors:Array.isArray(x.doctors)?x.doctors:[],reminders:Array.isArray(x.reminders)?x.reminders:[],pharmacies:Array.isArray(x.pharmacies)?x.pharmacies:[],text:String(x.text||'')}}).filter(x=>{if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(x.date)||!x.text.trim())return false;const age=Math.floor((Date.parse(dateKey()+'T00:00:00')-Date.parse(x.date+'T00:00:00'))/86400000);return Number.isFinite(age)&&age>=0&&age<7}).sort((a,b)=>b.savedAt-a.savedAt).slice(0,7);
+  const prune=items=>items.map(x=>{let date=String(x.date||'').trim();const parts=date.split('/');if(parts.length===3&&parts[2].length===4)date=parts[2]+'-'+parts[1]+'-'+parts[0];return {...x,date,savedAt:Number(x.savedAt)||0,doctors:Array.isArray(x.doctors)?x.doctors:[],reminders:Array.isArray(x.reminders)?x.reminders:[],pharmacies:Array.isArray(x.pharmacies)?x.pharmacies:[],text:String(x.text||'')}}).filter(x=>{const valid=x.date.length===10&&x.date[4]==='-'&&x.date[7]==='-';if(!valid||!x.text.trim())return false;const age=Math.floor((Date.parse(dateKey()+'T00:00:00')-Date.parse(x.date+'T00:00:00'))/86400000);return Number.isFinite(age)&&age>=0&&age<7}).sort((a,b)=>b.savedAt-a.savedAt).slice(0,7);
   let history=prune(readHistory());
   const persist=()=>{history=prune(history);const data=JSON.stringify(history);localStorage.setItem(HISTORY_KEY,data);localStorage.setItem('doctorBrandApp.history.v1',data);renderHistory()};
   function makeControls(){
@@ -39,7 +39,7 @@
     const x=capture();
     if(!x.text.trim())return false;
     let reportDate=String(x.date||dateKey()).trim();
-    if(/^\\d{2}\\/\\d{2}\\/\\d{4}$/.test(reportDate)){const [dd,mm,yyyy]=reportDate.split('/');reportDate=yyyy+'-'+mm+'-'+dd}
+    const parts=reportDate.split('/');if(parts.length===3&&parts[2].length===4)reportDate=parts[2]+'-'+parts[1]+'-'+parts[0]
     if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(reportDate))reportDate=dateKey();
     const stamp=Date.now();
     const item={id:reportDate+'-'+stamp,date:reportDate,greeting:x.greeting,reminders:x.reminders,doctors:x.doctors,pharmacies:x.pharmacies,text:x.text,savedAt:stamp};
