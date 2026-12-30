@@ -10,10 +10,10 @@
   function makeControls(){
     const card=$r('reportGreeting')?.closest('.form-card');if(!card||$r('voiceReportTools'))return;
     const tools=document.createElement('section');tools.id='voiceReportTools';tools.className='report-tools';
-    tools.innerHTML='<div class="tools-head"><div><b>Voice report assistant</b><small>Speak in Hindi or English. Check the text before generating.</small></div><select id="voiceLanguage" aria-label="Voice language"><option value="en-IN">English (India)</option><option value="hi-IN">Hindi (India)</option></select></div><div class="voice-buttons"><button type="button" class="secondary" data-voice="reminderNames">🎙 Reminder</button><button type="button" class="secondary" data-voice="reportNames">🎙 Call plan</button><button type="button" class="secondary" data-voice="pharmacyNames">🎙 Pharmacy</button></div><p id="voiceStatus" class="muted" role="status">Tap a microphone and speak. Voice recognition needs microphone permission and internet/browser support.</p><div class="analysis-panel"><div class="tools-head"><b>Daily report analysis</b><button type="button" class="secondary" id="analyzeReport">Analyze & suggest</button></div><div id="reportAnalysis" class="muted">Generate or enter today's activity, then analyze it for suggestions.</div></div><div class="history-panel"><div class="tools-head"><div><b>Last 7 days report history</b><small>Saved on this device; newest first.</small></div><span id="historyCount" class="count-pill">0 / 7</span></div><div id="reportHistory"></div></div>';
+    tools.innerHTML='<div class="tools-head"><div><b>Voice report assistant</b><small>Speak in Hindi or English. Check the text before generating.</small></div><select id="voiceLanguage" aria-label="Voice language"><option value="en-IN">English (India)</option><option value="hi-IN">Hindi (India)</option></select></div><div class="voice-buttons"><button type="button" class="secondary" data-voice="reminderNames">🎙 Reminder</button><button type="button" class="secondary" data-voice="reportNames">🎙 Call plan</button><button type="button" class="secondary" data-voice="pharmacyNames">🎙 Pharmacy</button></div><p id="voiceStatus" class="muted" role="status">Tap a microphone and speak. Voice recognition needs microphone permission and internet/browser support.</p><div class="analysis-panel"><div class="tools-head"><b>Daily report analysis</b><button type="button" class="secondary" id="analyzeReport">Analyze & suggest</button></div><div id="reportAnalysis" class="muted">Generate or enter today's activity, then analyze it for suggestions.</div></div><div class="history-shortcut"><span>Need an earlier report?</span><button type="button" class="secondary" id="openHistoryPage">Open report history →</button></div>';
     const generate=card.querySelector('button[onclick="generateReport()"]');card.insertBefore(tools,generate);
     tools.querySelectorAll('[data-voice]').forEach(b=>b.addEventListener('click',()=>startVoice(b.dataset.voice)));
-    $r('analyzeReport').addEventListener('click',analyzeReport);
+    $r('analyzeReport').addEventListener('click',analyzeReport);$r('openHistoryPage').addEventListener('click',()=>window.openHistory());
   }
   function startVoice(target){
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -54,10 +54,30 @@
     const missing=recentNames.filter(n=>!called.has(n.toLowerCase()));if(missing.length){const b=document.createElement('button');b.className='secondary';b.type='button';b.textContent='Add recent doctors to Call Plan';b.onclick=()=>{$r('reportNames').value=[...new Set([...x.doctors,...missing])].join('\n');$r('reportNames').dispatchEvent(new Event('input',{bubbles:true}));};panel.appendChild(b)}
   }
   function renderHistory(){
-    const box=$r('reportHistory');if(!box)return;box.innerHTML='';$r('historyCount').textContent=history.length+' / 7';
-    if(!history.length){box.innerHTML='<p class="muted">No reports saved yet. Generate a report to start your history.</p>';return}
-    history.forEach(h=>{const item=document.createElement('article');item.className='history-item';const info=document.createElement('div');const title=document.createElement('b');title.textContent=h.date;const meta=document.createElement('small');meta.textContent=(h.doctors||[]).length+' doctors · '+(h.reminders||[]).length+' reminders · '+(h.pharmacies||[]).length+' pharmacy visits';info.append(title,meta);const actions=document.createElement('div');actions.className='history-actions';const view=document.createElement('button');view.className='secondary';view.textContent='View';view.onclick=()=>{$r('reportOutput').value=h.text;$r('copyReport').disabled=!h.text;$r('reportStatus').textContent='Loaded saved report for '+h.date};const copy=document.createElement('button');copy.className='secondary';copy.textContent='Copy';copy.onclick=async()=>{try{await navigator.clipboard.writeText(h.text);$r('reportStatus').textContent='Saved report copied.'}catch(e){$r('reportOutput').value=h.text;$r('reportOutput').select();document.execCommand('copy')}};actions.append(view,copy);item.append(info,actions);box.appendChild(item)});
+    const box=$r('reportHistory');if(!box)return;box.innerHTML='';
+    const count=$r('historyCount');if(count)count.textContent=history.length+' / 7';
+    const total=$r('historyTotal');if(total)total.textContent=history.length;
+    const query=($r('historySearch')?.value||'').trim().toLowerCase();
+    const shown=history.filter(h=>(h.date||'').includes(query)||(h.doctors||[]).some(n=>n.toLowerCase().includes(query))||(h.text||'').toLowerCase().includes(query));
+    if(!history.length){box.innerHTML='<div class="history-empty"><span>◷</span><b>No saved reports yet</b><p>Generate your first WhatsApp report. It will appear here automatically.</p><button type="button" class="primary" id="historyMakeReport">Create a report</button></div>';const b=$r('historyMakeReport');if(b)b.onclick=()=>window.openReports();return}
+    if(!shown.length){box.innerHTML='<p class="muted history-no-results">No reports match your search.</p>';return}
+    shown.forEach(h=>{
+      const item=document.createElement('article');item.className='history-card';
+      const top=document.createElement('div');top.className='history-card-top';
+      const date=document.createElement('div');date.className='history-date';date.textContent=h.date;
+      const tag=document.createElement('span');tag.className='history-tag';tag.textContent='SAVED';
+      top.append(date,tag);
+      const stats=document.createElement('div');stats.className='history-stats';
+      [['Doctors',(h.doctors||[]).length],['Reminders',(h.reminders||[]).length],['Pharmacies',(h.pharmacies||[]).length]].forEach(([label,value])=>{const s=document.createElement('span');s.innerHTML='<b>'+value+'</b> '+label;stats.appendChild(s)});
+      const preview=document.createElement('p');preview.className='history-preview';preview.textContent=(h.doctors||[]).slice(0,3).join(' · ')||'No doctor names recorded';
+      const actions=document.createElement('div');actions.className='history-actions';
+      const view=document.createElement('button');view.className='primary';view.textContent='View report';view.onclick=()=>{window.openReports();$r('reportDate').value=h.date;$r('reportGreeting').value=h.greeting||'Good Evening Sir,';$r('reminderNames').value=(h.reminders||[]).join('\\n');$r('reportNames').value=(h.doctors||[]).join('\\n');$r('pharmacyNames').value=(h.pharmacies||[]).join('\\n');$r('reportOutput').value=h.text||'';$r('copyReport').disabled=!h.text;$r('reportStatus').textContent='Loaded saved report for '+h.date};
+      const copy=document.createElement('button');copy.className='secondary';copy.textContent='Copy';copy.onclick=async()=>{try{await navigator.clipboard.writeText(h.text);copy.textContent='Copied ✓';setTimeout(()=>copy.textContent='Copy',1500)}catch(e){$r('reportOutput').value=h.text;$r('reportOutput').select();document.execCommand('copy');copy.textContent='Copied ✓';setTimeout(()=>copy.textContent='Copy',1500)}};
+      actions.append(view,copy);item.append(top,stats,preview,actions);box.appendChild(item);
+    });
   }
+  window.renderReportHistory=renderHistory;
+  $r('historySearch')?.addEventListener('input',renderHistory);
   const originalGenerate=window.generateReport;
   window.generateReport=function(){originalGenerate.apply(this,arguments);if($r('reportOutput').value){saveCurrentReport();$r('reportStatus').textContent+=' Saved in 7-day history.'}};
   const originalBackup=window.backupToPhone;
