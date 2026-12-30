@@ -199,6 +199,7 @@
     reader.onerror=()=>alert('Could not read the selected backup file. Please choose the JSON backup again.');
     reader.readAsText(file);
   };
+  window.restoreSafetyBackup=function(){try{const raw=localStorage.getItem('doctorBrandApp.preRestoreRecovery.v1');if(!raw){alert('No pre-restore recovery backup is available on this device.');return}const recovery=JSON.parse(raw);const incoming=recovery&&recovery.data;if(!incoming||!Array.isArray(incoming.doctors)||!incoming.categories)throw new Error('The recovery backup is invalid.');if(!confirm('Recover the data that was on this device before the last restore? Current data will be replaced.'))return;db=JSON.parse(JSON.stringify(incoming));db.doctors.forEach(d=>{d.customBrands=Array.isArray(d.customBrands)?d.customBrands:[];d.hidden=Array.isArray(d.hidden)?d.hidden:[]});history=prune(Array.isArray(recovery.reportHistory)?recovery.reportHistory:[]);localStorage.setItem(HISTORY_KEY,JSON.stringify(history));localStorage.setItem('doctorBrandApp.history.v1',JSON.stringify(history));save();renderHome();renderHistory();alert('Previous data recovered successfully.')}catch(e){alert('Recovery failed: '+e.message)}};
   makeControls();renderHistory();
   const d=$r('reportDate');if(d)d.addEventListener('change',()=>{history=prune(history);renderHistory()});
 })();
