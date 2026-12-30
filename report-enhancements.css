@@ -19,3 +19,20 @@
 .history-shortcut{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid #393044;color:#bdb1ca;font-size:12px}
 .history-no-results{text-align:center;padding:24px}
 @media(max-width:520px){.history-summary{gap:6px}.history-summary>div{padding:11px 5px}.history-summary small{font-size:9px}.history-actions button{padding:10px 8px}.history-page-heading{align-items:flex-start}}
+
+
+/* ROYAL BEIGE THEME — REPORTS & HISTORY */
+.report-tools{border-color:#dfcfb9;background:#fffaf3}
+.tools-head small,.history-item small{color:#796b5b}
+.analysis-panel,.history-panel{border-color:#e4d7c6}
+.history-summary>div{border-color:#dfcfb9;background:linear-gradient(145deg,#fffaf3,#f1e6d6)}
+.history-summary b{color:#79583a}
+.history-card{border-color:#dfcfb9;background:linear-gradient(145deg,#fffaf3,#f4eadc);box-shadow:0 5px 18px #6043230c}
+.history-tag{color:#805d3d;border-color:#d8c4a8}
+.history-stats span{color:#796b5b;background:#eee3d3}
+.history-stats b{color:#493523}
+.history-preview{color:#796b5b}
+.history-empty{border-color:#d8c4a8;background:#fffaf3}
+.history-empty>span{color:#a27a50}
+.history-empty p{color:#796b5b}
+.history-shortcut{border-color:#e4d7c6;color:#796b5b}
