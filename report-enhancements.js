@@ -20,7 +20,7 @@
     if(!SR){$r('voiceStatus').textContent='Voice recognition is not supported in this browser. Open the app in updated Chrome and allow microphone access.';return}
     const rec=new SR();rec.lang=$r('voiceLanguage').value;rec.continuous=false;rec.interimResults=false;
     $r('voiceStatus').textContent='Listening… speak now.';
-    rec.onresult=e=>{const said=e.results[0][0].transcript.trim();const area=$r(target);area.value+=(area.value.trim()?'\n':'')+said;area.dispatchEvent(new Event('input',{bubbles:true}));$r('voiceStatus').textContent='Added: '+said+' — review the text before generating.'};
+    rec.onresult=e=>{const said=e.results[0][0].transcript.trim();if(/^(please\\s+)?generate (the )?report[.! ]*$/i.test(said)){ $r('voiceStatus').textContent='Generating report from the entered fields…';window.generateReport();return }if(/^(please\\s+)?analy[sz]e (the )?report[.! ]*$/i.test(said)){analyzeReport();$r('voiceStatus').textContent='Report analysis completed.';return}const area=$r(target);area.value+=(area.value.trim()?'\\n':'')+said;area.dispatchEvent(new Event('input',{bubbles:true}));$r('voiceStatus').textContent='Added: '+said+' — review the text before generating.'};
     rec.onerror=e=>{$r('voiceStatus').textContent='Voice input error: '+e.error+'. Check microphone permission and try again.'};
     rec.onend=()=>{if($r('voiceStatus').textContent==='Listening… speak now.')$r('voiceStatus').textContent='No speech captured. Tap the microphone and try again.'};
     try{rec.start()}catch(e){$r('voiceStatus').textContent='Could not start microphone: '+e.message}
