@@ -40,11 +40,11 @@
     if(!x.text.trim())return false;
     // A date input must be stored as YYYY-MM-DD so the seven-day filter can read it reliably.
     let reportDate=String(x.date||dateKey()).trim();
-    if(/^\\d{2}\\/\\d{2}\\/\\d{4}$/.test(reportDate)){
+    if(/^\d{2}\/\d{2}\/\d{4}$/.test(reportDate)){
       const [dd,mm,yyyy]=reportDate.split('/');
       reportDate=yyyy+'-'+mm+'-'+dd;
     }
-    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(reportDate))reportDate=dateKey();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(reportDate))reportDate=dateKey();
     const item={id:reportDate+'-'+Date.now(),date:reportDate,greeting:x.greeting,reminders:x.reminders,doctors:x.doctors,pharmacies:x.pharmacies,text:x.text,savedAt:Date.now()};
     history=history.filter(h=>h.date!==item.date);
     history.unshift(item);
