@@ -47,7 +47,14 @@
   <button id="copyReport" class="secondary full" onclick="copyReportText()" disabled>Copy report for WhatsApp</button><p id="reportStatus" class="muted" role="status"></p>
  </div>
 </section>
+<section id="history" class="screen hidden">
+ <button class="back" onclick="showHome()">← Dashboard</button>
+ <div class="history-page-heading"><div><p class="eyebrow">SAVED DAILY REPORTS</p><h2>Report History</h2><p class="muted">Browse, open or copy your reports from the last seven days.</p></div><span id="historyCount" class="count-pill">0 / 7</span></div>
+ <div class="history-summary"><div><b id="historyTotal">0</b><small>Saved reports</small></div><div><b>7 days</b><small>History window</small></div><div><b>On device</b><small>Local storage</small></div></div>
+ <input id="historySearch" class="search" type="search" placeholder="Search date or doctor name…" aria-label="Search report history">
+ <div id="reportHistory" class="history-list"></div>
+</section>
 </main>
-<nav class="bottom-nav"><button onclick="showHome()"><span>⌂</span>Doctors</button><button onclick="openAdd('doctor')"><span>＋</span>Add doctor</button><button onclick="openReports()"><span>▤</span>Reports</button></nav>
+<nav class="bottom-nav"><button onclick="showHome()"><span>⌂</span>Doctors</button><button onclick="openAdd('doctor')"><span>＋</span>Add doctor</button><button onclick="openReports()"><span>▤</span>Reports</button><button onclick="openHistory()"><span>◷</span>History</button></nav>
 <script src="data.js"></script><script src="app.js"></script><script src="report-enhancements.js"></script>
 </body></html>
