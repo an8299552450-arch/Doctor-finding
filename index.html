@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fffaf2"><title>Doctor Brands</title><link rel="stylesheet" href="style.css?v=20261230-royal-beige-lock-2">
+<meta name="theme-color" content="#fffaf2"><title>Doctor Brands</title><link rel="stylesheet" href="style.css?v=20261230-powered-by-rishu-1">
 <link rel="stylesheet" href="report-enhancements.css?v=20261230-royal-beige-lock-2">
 </head>
 <body>
@@ -13,6 +13,7 @@
  <input id="search" class="search" type="search" placeholder="Search doctor name…" aria-label="Search doctors">
  <div class="backup-tools"><div><b>Phone backup</b><small>Automatic local backup + export a copy to your phone.</small></div><button class="secondary" type="button" onclick="backupToPhone()">Save backup</button><button class="secondary" type="button" onclick="document.getElementById('restoreBackupFile').click()">Restore</button><input id="restoreBackupFile" type="file" accept="application/json,.json" hidden onchange="restoreFromPhone(this.files[0]);this.value=''"></div>
  <div id="chips" class="chips"></div><div id="doctorList" class="doctor-grid"></div>
+ <p class="powered-by">Powered by Rishu</p>
 </section>
 <section id="doctor" class="screen hidden">
  <button class="back" onclick="showHome()">← All doctors</button>
