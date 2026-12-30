@@ -2,11 +2,17 @@
 (function(){
   const HISTORY_KEY='doctorBrandReportHistory.v1';
   const $r=id=>document.getElementById(id);
-  const readHistory=()=>{try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]')}catch(e){return []}};
+  const readHistory=()=>{
+    const parse=key=>{try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[]}catch(e){return []}};
+    const normalize=item=>{let date=String(item.date||'');if(/^\d{2}\/\d{2}\/\d{4}$/.test(date)){const [dd,mm,yyyy]=date.split('/');date=yyyy+'-'+mm+'-'+dd}return {...item,date,doctors:item.doctors||[],reminders:item.reminders||[],pharmacies:item.pharmacies||[],text:item.text||''}};
+    const all=[...parse(HISTORY_KEY),...parse('doctorBrandApp.history.v1')].map(normalize);
+    const unique=new Map();all.forEach(item=>{if(item.date&&item.text){const old=unique.get(item.date);if(!old||Number(item.savedAt||0)>Number(old.savedAt||0))unique.set(item.date,item)}});
+    return [...unique.values()];
+  };
   const dateKey=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
   const prune=items=>items.filter(x=>{const age=(new Date(dateKey()+'T00:00:00')-new Date((x.date||'')+'T00:00:00'))/86400000;return Number.isFinite(age)&&age>=0&&age<7}).sort((a,b)=>b.savedAt-a.savedAt);
   let history=prune(readHistory());
-  const persist=()=>{history=prune(history);localStorage.setItem(HISTORY_KEY,JSON.stringify(history));renderHistory()};
+  const persist=()=>{history=prune(history);const data=JSON.stringify(history);localStorage.setItem(HISTORY_KEY,data);localStorage.setItem('doctorBrandApp.history.v1',data);renderHistory()};
   function makeControls(){
     const card=$r('reportGreeting')?.closest('.form-card');if(!card||$r('voiceReportTools'))return;
     const tools=document.createElement('section');tools.id='voiceReportTools';tools.className='report-tools';
