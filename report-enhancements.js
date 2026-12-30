@@ -40,7 +40,7 @@
     if(!x.text.trim())return false;
     let reportDate=String(x.date||dateKey()).trim();
     const parts=reportDate.split('/');if(parts.length===3&&parts[2].length===4)reportDate=parts[2]+'-'+parts[1]+'-'+parts[0]
-    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(reportDate))reportDate=dateKey();
+    if(!(reportDate.length===10&&reportDate[4]==='-'&&reportDate[7]==='-'))reportDate=dateKey();
     const stamp=Date.now();
     const item={id:reportDate+'-'+stamp,date:reportDate,greeting:x.greeting,reminders:x.reminders,doctors:x.doctors,pharmacies:x.pharmacies,text:x.text,savedAt:stamp};
     try{
