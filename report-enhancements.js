@@ -10,7 +10,7 @@
     return [...unique.values()];
   };
   const dateKey=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
-  const prune=items=>items.filter(x=>{const age=(new Date(dateKey()+'T00:00:00')-new Date((x.date||'')+'T00:00:00'))/86400000;return Number.isFinite(age)&&age>=0&&age<7}).sort((a,b)=>b.savedAt-a.savedAt);
+  const prune=items=>items.map(x=>{let date=String(x.date||'').trim();if(/^\\d{2}\\/\\d{2}\\/\\d{4}$/.test(date)){const [dd,mm,yyyy]=date.split('/');date=yyyy+'-'+mm+'-'+dd}return {...x,date,savedAt:Number(x.savedAt)||0,doctors:Array.isArray(x.doctors)?x.doctors:[],reminders:Array.isArray(x.reminders)?x.reminders:[],pharmacies:Array.isArray(x.pharmacies)?x.pharmacies:[],text:String(x.text||'')}}).filter(x=>{if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(x.date)||!x.text.trim())return false;const age=Math.floor((Date.parse(dateKey()+'T00:00:00')-Date.parse(x.date+'T00:00:00'))/86400000);return Number.isFinite(age)&&age>=0&&age<7}).sort((a,b)=>b.savedAt-a.savedAt).slice(0,7);
   let history=prune(readHistory());
   const persist=()=>{history=prune(history);const data=JSON.stringify(history);localStorage.setItem(HISTORY_KEY,data);localStorage.setItem('doctorBrandApp.history.v1',data);renderHistory()};
   function makeControls(){
@@ -38,21 +38,20 @@
   function saveCurrentReport(){
     const x=capture();
     if(!x.text.trim())return false;
-    // A date input must be stored as YYYY-MM-DD so the seven-day filter can read it reliably.
     let reportDate=String(x.date||dateKey()).trim();
-    if(/^\d{2}\/\d{2}\/\d{4}$/.test(reportDate)){
-      const [dd,mm,yyyy]=reportDate.split('/');
-      reportDate=yyyy+'-'+mm+'-'+dd;
-    }
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(reportDate))reportDate=dateKey();
-    const item={id:reportDate+'-'+Date.now(),date:reportDate,greeting:x.greeting,reminders:x.reminders,doctors:x.doctors,pharmacies:x.pharmacies,text:x.text,savedAt:Date.now()};
-    history=history.filter(h=>h.date!==item.date);
-    history.unshift(item);
+    if(/^\\d{2}\\/\\d{2}\\/\\d{4}$/.test(reportDate)){const [dd,mm,yyyy]=reportDate.split('/');reportDate=yyyy+'-'+mm+'-'+dd}
+    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(reportDate))reportDate=dateKey();
+    const stamp=Date.now();
+    const item={id:reportDate+'-'+stamp,date:reportDate,greeting:x.greeting,reminders:x.reminders,doctors:x.doctors,pharmacies:x.pharmacies,text:x.text,savedAt:stamp};
     try{
-      persist();
-      // Read back what was actually written, then refresh the visible counter/list.
+      history=prune([...readHistory().filter(h=>h.date!==reportDate),item]);
+      const data=JSON.stringify(history);
+      localStorage.setItem(HISTORY_KEY,data);
+      localStorage.setItem('doctorBrandApp.history.v1',data);
       history=prune(readHistory());
       renderHistory();
+      if($r('historyCount'))$r('historyCount').textContent=history.length+' / 7';
+      if($r('historyTotal'))$r('historyTotal').textContent=String(history.length);
       return history.some(h=>h.date===reportDate&&h.text===x.text);
     }catch(error){
       if($r('reportStatus'))$r('reportStatus').textContent='Could not save report: '+error.message+' Check phone storage space.';
@@ -74,9 +73,11 @@
       if($r('copyReport'))$r('copyReport').disabled=false;
       if($r('reportStatus'))$r('reportStatus').textContent='Editing is ON. Tap inside the report if the keyboard does not open automatically, make your changes, then tap Finish editing.';
       // Focus is triggered directly from the Edit button tap for mobile browsers.
-      area.focus();
-      try{const end=area.value.length;area.setSelectionRange(end,end)}catch(e){}
-      setTimeout(()=>{if(!area.readOnly){area.focus();try{const end=area.value.length;area.setSelectionRange(end,end)}catch(e){}}},120);
+      area.removeAttribute('disabled');area.disabled=false;
+      try{area.focus({preventScroll:false})}catch(e){area.focus()}
+      try{area.click();const end=area.value.length;area.setSelectionRange(end,end)}catch(e){}
+      if($r('reportStatus'))$r('reportStatus').textContent='Editing is ON. Tap the report text if your keyboard does not appear.';
+      setTimeout(()=>{if(!area.readOnly){try{area.focus({preventScroll:false})}catch(e){area.focus()}}},250);
     }else{
       area.readOnly=true;
       area.setAttribute('readonly','readonly');
@@ -121,6 +122,7 @@
     const missing=recentNames.filter(n=>!called.has(n.toLowerCase()));if(missing.length){const b=document.createElement('button');b.className='secondary';b.type='button';b.textContent='Add recent doctors to Call Plan';b.onclick=()=>{$r('reportNames').value=[...new Set([...x.doctors,...missing])].join('\n');$r('reportNames').dispatchEvent(new Event('input',{bubbles:true}));};panel.appendChild(b)}
   }
   function renderHistory(){
+    history=prune(readHistory());
     const box=$r('reportHistory');if(!box)return;box.innerHTML='';
     const count=$r('historyCount');if(count)count.textContent=history.length+' / 7';
     const total=$r('historyTotal');if(total)total.textContent=history.length;
@@ -145,6 +147,7 @@
   }
   window.renderReportHistory=renderHistory;
   $r('historySearch')?.addEventListener('input',renderHistory);
+  window.addEventListener('storage',event=>{if(event.key===HISTORY_KEY||event.key==='doctorBrandApp.history.v1'){history=prune(readHistory());renderHistory()}});
   const originalCopy=window.copyReportText;
   window.copyReportText=async function(){
     if(typeof originalCopy==='function')await originalCopy.apply(this,arguments);
