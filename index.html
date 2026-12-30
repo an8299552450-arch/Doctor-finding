@@ -44,7 +44,7 @@
   <label for="pharmacyNames">PHARMACY VISIT <span class="muted">(one pharmacy per line)</span></label><textarea id="pharmacyNames" rows="3" placeholder="Shrishti Medicals&#10;Medical Drug House"></textarea>
   <button class="primary full" onclick="generateReport()">Generate WhatsApp report</button>
   <label for="reportOutput">WhatsApp-ready report</label><textarea id="reportOutput" rows="18" placeholder="Your formatted daily report will appear here…" readonly></textarea>
-  <div class="report-action-buttons"><button id="saveReport" class="primary full" type="button" onclick="saveReportToHistory()" disabled>Save report to History</button><button id="copyReport" class="secondary full" onclick="copyReportText()" disabled>Copy report for WhatsApp</button></div><p id="reportStatus" class="muted" role="status"></p>
+  <div class="report-action-buttons"><button id="editReport" class="secondary full" type="button" onclick="toggleReportEdit()" disabled>Edit report</button><button id="saveReport" class="primary full" type="button" onclick="saveReportToHistory()" disabled>Save report to History</button><button id="copyReport" class="secondary full" onclick="copyReportText()" disabled>Copy report for WhatsApp</button></div><p id="reportStatus" class="muted" role="status"></p>
  </div>
 </section>
 <section id="history" class="screen hidden">
