@@ -9,11 +9,11 @@ function restoreFromPhone(file){if(!file)return;const reader=new FileReader();re
 
 const $=id=>document.getElementById(id);
 let activeCat=null,currentDoc=null,brands=[],idx=0,zoomed=false,editing=null,brandSelectionMode=false,longPressTimer=null,suppressBrandClick=false;
-function show(id){['home','doctor','viewer','addPanel','reports'].forEach(s=>$(s).classList.toggle('hidden',s!==id));}
+function show(id){['home','doctor','viewer','addPanel','reports','history'].forEach(s=>$(s).classList.toggle('hidden',s!==id));}
 function depth(){return(history.state&&history.state.d)||0}
 function push(s){history.pushState({s,d:depth()+1},'')}
 history.replaceState({s:'home',d:0},'');
-window.addEventListener('popstate',e=>{const s=(e.state&&e.state.s)||'home';if(s==='home'){show('home');renderHome()}else if(s==='doctor')openDoctor(currentDoc,false);else if(s==='viewer')openViewer(idx,false);else if(s==='reports')openReports(false);else show('addPanel')});
+window.addEventListener('popstate',e=>{const s=(e.state&&e.state.s)||'home';if(s==='home'){show('home');renderHome()}else if(s==='doctor')openDoctor(currentDoc,false);else if(s==='viewer')openViewer(idx,false);else if(s==='reports')openReports(false);else if(s==='history')openHistory(false);else show('addPanel')});
 function showHome(){const n=depth();if(n>0)history.go(-n);else{show('home');renderHome()}}
 function closeViewer(){history.back()}
 function renderChips(){const cats=Object.keys(db.categories);$('chips').innerHTML='';['All',...cats].forEach(c=>{const b=document.createElement('button');b.className='chip'+((c==='All'?!activeCat:activeCat===c)?' active':'');b.textContent=c;b.onclick=()=>{activeCat=c==='All'?null:c;renderHome()};$('chips').appendChild(b)})}
@@ -37,6 +37,7 @@ function renderNameSuggestions(areaId,boxId){const box=$(boxId);const area=$(are
 $('reportNames').addEventListener('input',()=>renderNameSuggestions('reportNames','doctorSuggestions'));$('reportNames').addEventListener('keyup',()=>renderNameSuggestions('reportNames','doctorSuggestions'));
 $('reminderNames').addEventListener('input',()=>renderNameSuggestions('reminderNames','reminderSuggestions'));$('reminderNames').addEventListener('keyup',()=>renderNameSuggestions('reminderNames','reminderSuggestions'));
 function openReports(pushIt=true){if(pushIt)push('reports');const d=$('reportDate');if(d&&!d.value){const now=new Date();d.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')}show('reports')}
+function openHistory(pushIt=true){if(pushIt)push('history');if(typeof window.renderReportHistory==='function')window.renderReportHistory();show('history')}
 function reportDateText(){const v=$('reportDate').value;if(!v)return '';const p=v.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
 function linesFrom(id){return $(id).value.split(String.fromCharCode(10)).map(x=>x.trim()).filter(Boolean)}
 function generateReport(){const reminders=linesFrom('reminderNames');const names=linesFrom('reportNames');const pharmacies=linesFrom('pharmacyNames');if(!reminders.length&&!names.length&&!pharmacies.length)return alert('Please enter at least one reminder, doctor or pharmacy visit.');const greeting=$('reportGreeting').value||'Good Evening Sir,';const out=[greeting,'','Today work report','Date – '+reportDateText(),'','REMINDER PLAN'];if(reminders.length)reminders.forEach((n,i)=>out.push((i+1)+'. '+n));else out.push('Nil');out.push('','CALL PLAN');if(names.length){names.forEach((name,i)=>{const d=db.doctors.find(x=>x.name.toLowerCase()===name.toLowerCase())||db.doctors.find(x=>x.name.toLowerCase().includes(name.toLowerCase())||name.toLowerCase().includes(x.name.toLowerCase()));out.push((i+1)+'. '+(d?d.name:name));if(!d){out.push('- Doctor not found in saved list');return}const bs=getDoctorBrands(d);if(bs.length)bs.forEach(b=>out.push('- '+b));else out.push('- No brands linked to this doctor')})}else out.push('Nil');out.push('','PHARMACY VISIT');if(pharmacies.length)pharmacies.forEach((n,i)=>out.push((i+1)+'. '+n));else out.push('Nil');$('reportOutput').value=out.join(String.fromCharCode(10));$('copyReport').disabled=false;$('reportStatus').textContent='Report generated in your company format. Check the doctor-brand mapping before copying.'}
