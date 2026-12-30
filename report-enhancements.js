@@ -1,0 +1,71 @@
+/* Voice reporting, seven-day history and report insights */
+(function(){
+  const HISTORY_KEY='doctorBrandReportHistory.v1';
+  const $r=id=>document.getElementById(id);
+  const readHistory=()=>{try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]')}catch(e){return []}};
+  const dateKey=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+  const prune=items=>items.filter(x=>{const age=(new Date(dateKey()+'T00:00:00')-new Date((x.date||'')+'T00:00:00'))/86400000;return Number.isFinite(age)&&age>=0&&age<7}).sort((a,b)=>b.savedAt-a.savedAt);
+  let history=prune(readHistory());
+  const persist=()=>{history=prune(history);localStorage.setItem(HISTORY_KEY,JSON.stringify(history));renderHistory()};
+  function makeControls(){
+    const card=$r('reportGreeting')?.closest('.form-card');if(!card||$r('voiceReportTools'))return;
+    const tools=document.createElement('section');tools.id='voiceReportTools';tools.className='report-tools';
+    tools.innerHTML='<div class="tools-head"><div><b>Voice report assistant</b><small>Speak in Hindi or English. Check the text before generating.</small></div><select id="voiceLanguage" aria-label="Voice language"><option value="en-IN">English (India)</option><option value="hi-IN">Hindi (India)</option></select></div><div class="voice-buttons"><button type="button" class="secondary" data-voice="reminderNames">🎙 Reminder</button><button type="button" class="secondary" data-voice="reportNames">🎙 Call plan</button><button type="button" class="secondary" data-voice="pharmacyNames">🎙 Pharmacy</button></div><p id="voiceStatus" class="muted" role="status">Tap a microphone and speak. Voice recognition needs microphone permission and internet/browser support.</p><div class="analysis-panel"><div class="tools-head"><b>Daily report analysis</b><button type="button" class="secondary" id="analyzeReport">Analyze & suggest</button></div><div id="reportAnalysis" class="muted">Generate or enter today's activity, then analyze it for suggestions.</div></div><div class="history-panel"><div class="tools-head"><div><b>Last 7 days report history</b><small>Saved on this device; newest first.</small></div><span id="historyCount" class="count-pill">0 / 7</span></div><div id="reportHistory"></div></div>';
+    const generate=card.querySelector('button[onclick="generateReport()"]');card.insertBefore(tools,generate);
+    tools.querySelectorAll('[data-voice]').forEach(b=>b.addEventListener('click',()=>startVoice(b.dataset.voice)));
+    $r('analyzeReport').addEventListener('click',analyzeReport);
+  }
+  function startVoice(target){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){$r('voiceStatus').textContent='Voice recognition is not supported in this browser. Open the app in updated Chrome and allow microphone access.';return}
+    const rec=new SR();rec.lang=$r('voiceLanguage').value;rec.continuous=false;rec.interimResults=false;
+    $r('voiceStatus').textContent='Listening… speak now.';
+    rec.onresult=e=>{const said=e.results[0][0].transcript.trim();if(/^(please\s+)?generate (the )?report[.! ]*$/i.test(said)){ $r('voiceStatus').textContent='Generating report from the entered fields…';window.generateReport();return }if(/^(please\s+)?analy[sz]e (the )?report[.! ]*$/i.test(said)){analyzeReport();$r('voiceStatus').textContent='Report analysis completed.';return}const area=$r(target);area.value+=(area.value.trim()?'\n':'')+said;area.dispatchEvent(new Event('input',{bubbles:true}));$r('voiceStatus').textContent='Added: '+said+' — review the text before generating.'};
+    rec.onerror=e=>{$r('voiceStatus').textContent='Voice input error: '+e.error+'. Check microphone permission and try again.'};
+    rec.onend=()=>{if($r('voiceStatus').textContent==='Listening… speak now.')$r('voiceStatus').textContent='No speech captured. Tap the microphone and try again.'};
+    try{rec.start()}catch(e){$r('voiceStatus').textContent='Could not start microphone: '+e.message}
+  }
+  function capture(){
+    const get=id=>($r(id)?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);
+    return {date:$r('reportDate').value||dateKey(),greeting:$r('reportGreeting').value||'Good Evening Sir,',reminders:get('reminderNames'),doctors:get('reportNames'),pharmacies:get('pharmacyNames'),text:$r('reportOutput').value||''};
+  }
+  function saveCurrentReport(){
+    const x=capture();if(!x.text)return;
+    const item={id:x.date+'-'+Date.now(),date:x.date,greeting:x.greeting,reminders:x.reminders,doctors:x.doctors,pharmacies:x.pharmacies,text:x.text,savedAt:Date.now()};
+    history=history.filter(h=>h.date!==item.date);history.unshift(item);persist();
+  }
+  function analyzeReport(){
+    const x=capture(),notes=[];
+    if(!x.reminders.length)notes.push('Reminder Plan is empty. Add a reminder or confirm that there are none.');
+    if(!x.doctors.length)notes.push('Call Plan is empty. Add doctors visited today or confirm Nil.');
+    if(!x.pharmacies.length)notes.push('Pharmacy Visit is empty. Add visits or confirm Nil.');
+    const reminders=x.reminders.map(s=>s.toLowerCase());
+    const repeated=x.reminders.filter((v,i)=>reminders.indexOf(v.toLowerCase())!==i);
+    if(repeated.length)notes.push('Duplicate reminder entries: '+[...new Set(repeated)].join(', ')+'.');
+    const called=new Set(x.doctors.map(s=>s.toLowerCase()));
+    const reminderNotCalled=x.reminders.filter(s=>!called.has(s.toLowerCase())&&!s.toLowerCase().includes('hospital'));
+    if(reminderNotCalled.length)notes.push('Reminder names not present in today’s Call Plan: '+reminderNotCalled.join(', ')+'. Consider whether a call/visit should be added.');
+    const last=history.filter(h=>h.date!==x.date);
+    const recentNames=[...new Set(last.flatMap(h=>h.doctors||[]))];
+    const notToday=recentNames.filter(n=>!called.has(n.toLowerCase()));
+    if(notToday.length)notes.push('Doctors appearing in saved reports from the last 7 days but not in today’s Call Plan: '+notToday.slice(0,8).join(', ')+'. Review whether follow-up is due.');
+    if(!notes.length)notes.push('The report has entries in all three sections and no duplicate reminder names were detected. Review doctor-brand mapping before sharing.');
+    const panel=$r('reportAnalysis');panel.innerHTML='';const ul=document.createElement('ul');notes.forEach(n=>{const li=document.createElement('li');li.textContent=n;ul.appendChild(li)});panel.appendChild(ul);
+    const missing=recentNames.filter(n=>!called.has(n.toLowerCase()));if(missing.length){const b=document.createElement('button');b.className='secondary';b.type='button';b.textContent='Add recent doctors to Call Plan';b.onclick=()=>{$r('reportNames').value=[...new Set([...x.doctors,...missing])].join('\n');$r('reportNames').dispatchEvent(new Event('input',{bubbles:true}));};panel.appendChild(b)}
+  }
+  function renderHistory(){
+    const box=$r('reportHistory');if(!box)return;box.innerHTML='';$r('historyCount').textContent=history.length+' / 7';
+    if(!history.length){box.innerHTML='<p class="muted">No reports saved yet. Generate a report to start your history.</p>';return}
+    history.forEach(h=>{const item=document.createElement('article');item.className='history-item';const info=document.createElement('div');const title=document.createElement('b');title.textContent=h.date;const meta=document.createElement('small');meta.textContent=(h.doctors||[]).length+' doctors · '+(h.reminders||[]).length+' reminders · '+(h.pharmacies||[]).length+' pharmacy visits';info.append(title,meta);const actions=document.createElement('div');actions.className='history-actions';const view=document.createElement('button');view.className='secondary';view.textContent='View';view.onclick=()=>{$r('reportOutput').value=h.text;$r('copyReport').disabled=!h.text;$r('reportStatus').textContent='Loaded saved report for '+h.date};const copy=document.createElement('button');copy.className='secondary';copy.textContent='Copy';copy.onclick=async()=>{try{await navigator.clipboard.writeText(h.text);$r('reportStatus').textContent='Saved report copied.'}catch(e){$r('reportOutput').value=h.text;$r('reportOutput').select();document.execCommand('copy')}};actions.append(view,copy);item.append(info,actions);box.appendChild(item)});
+  }
+  const originalGenerate=window.generateReport;
+  window.generateReport=function(){originalGenerate.apply(this,arguments);if($r('reportOutput').value){saveCurrentReport();$r('reportStatus').textContent+=' Saved in 7-day history.'}};
+  const originalBackup=window.backupToPhone;
+  window.backupToPhone=async function(){
+    try{const payload={app:'Doctor Finding',version:2,createdAt:new Date().toISOString(),data:db,reportHistory:history};const file=new File([JSON.stringify(payload,null,2)],'doctor-finding-backup-'+dateKey()+'.json',{type:'application/json'});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Doctor Finding backup',text:'Save this backup file in your phone storage.'});return}const url=URL.createObjectURL(file);const a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);alert('Backup file created. Check your Downloads folder and keep a copy in your phone storage.')}catch(e){if(e.name!=='AbortError')alert('Could not create backup: '+e.message)}
+  };
+  const originalRestore=window.restoreFromPhone;
+  window.restoreFromPhone=function(file){if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result);const incoming=parsed.data||parsed;if(!incoming||!Array.isArray(incoming.doctors)||!incoming.categories)throw new Error('This is not a valid Doctor Finding backup.');if(!confirm('Restore backup? Current doctor, brand and report history data will be replaced.'))return;db=incoming;db.doctors.forEach(d=>{d.customBrands=d.customBrands||[];d.hidden=d.hidden||[]});history=prune(Array.isArray(parsed.reportHistory)?parsed.reportHistory:[]);localStorage.setItem(HISTORY_KEY,JSON.stringify(history));save();renderHome();renderHistory();alert('Backup and report history restored successfully.')}catch(e){alert('Restore failed: '+e.message)}};reader.readAsText(file)};
+  makeControls();renderHistory();
+  const d=$r('reportDate');if(d)d.addEventListener('change',()=>{history=prune(history);renderHistory()});
+})();
