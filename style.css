@@ -114,3 +114,7 @@ body{background:#f5efe5!important;color:#34271d!important}
 .bulk-remove-bar,.backup-tools,.suggestions{background:#fffaf3!important;color:#493523!important;border-color:#dfcfb9!important}
 .suggestion-item{background:#f6ecdf!important;color:#493523!important;border-color:#e2d2bd!important}
 .remove-selected,.remove-brand{background:#79543a!important;color:#fffaf2!important;border-color:#79543a!important}
+
+
+/* Dashboard footer credit */
+.powered-by{margin:30px 0 4px;padding:16px 0 6px;text-align:center;color:#9b7048;font-size:11px;font-weight:600;letter-spacing:1.15px;border-top:1px solid #dfcfb9;opacity:.9}
