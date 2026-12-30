@@ -164,7 +164,41 @@
     try{const payload={app:'Doctor Finding',version:2,createdAt:new Date().toISOString(),data:db,reportHistory:history};const file=new File([JSON.stringify(payload,null,2)],'doctor-finding-backup-'+dateKey()+'.json',{type:'application/json'});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Doctor Finding backup',text:'Save this backup file in your phone storage.'});return}const url=URL.createObjectURL(file);const a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);alert('Backup file created. Check your Downloads folder and keep a copy in your phone storage.')}catch(e){if(e.name!=='AbortError')alert('Could not create backup: '+e.message)}
   };
   const originalRestore=window.restoreFromPhone;
-  window.restoreFromPhone=function(file){if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result);const incoming=parsed.data||parsed;if(!incoming||!Array.isArray(incoming.doctors)||!incoming.categories)throw new Error('This is not a valid Doctor Finding backup.');if(!confirm('Restore backup? Current doctor, brand and report history data will be replaced.'))return;db=incoming;db.doctors.forEach(d=>{d.customBrands=d.customBrands||[];d.hidden=d.hidden||[]});const backupHistory=Array.isArray(parsed.reportHistory)?parsed.reportHistory:(Array.isArray(parsed.history)?parsed.history:[]);history=prune(backupHistory);localStorage.setItem(HISTORY_KEY,JSON.stringify(history));localStorage.setItem('doctorBrandApp.history.v1',JSON.stringify(history));save();renderHome();renderHistory();alert('Backup and report history restored successfully.')}catch(e){alert('Restore failed: '+e.message)}};reader.readAsText(file)};
+  window.restoreFromPhone=function(file){
+    if(!file)return;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      try{
+        const parsed=JSON.parse(reader.result);
+        const incoming=parsed&&parsed.data?parsed.data:parsed;
+        if(!incoming||!Array.isArray(incoming.doctors)||!incoming.categories||typeof incoming.categories!=='object')throw new Error('This is not a valid Doctor Finding backup.');
+        if(!confirm('Restore this backup? Your current data will first be saved as a recovery backup on this device.'))return;
+        const currentHistory=readHistory();
+        const recovery={app:'Doctor Finding Recovery',version:1,createdAt:new Date().toISOString(),data:db,reportHistory:currentHistory};
+        const recoveryText=JSON.stringify(recovery);
+        try{
+          localStorage.setItem('doctorBrandApp.preRestoreRecovery.v1',recoveryText);
+          localStorage.setItem('doctorBrandApp.preRestoreRecoveryAt',recovery.createdAt);
+        }catch(storageError){
+          throw new Error('Could not create the safety backup because phone storage is full. Nothing was restored. Free some storage and try again.');
+        }
+        const restored=JSON.parse(JSON.stringify(incoming));
+        restored.images=restored.images||{};
+        restored.doctors.forEach(d=>{d.customBrands=Array.isArray(d.customBrands)?d.customBrands:[];d.hidden=Array.isArray(d.hidden)?d.hidden:[];d.categories=Array.isArray(d.categories)?d.categories:[]});
+        const backupHistory=Array.isArray(parsed.reportHistory)?parsed.reportHistory:(Array.isArray(parsed.history)?parsed.history:[]);
+        db=restored;
+        history=prune(backupHistory);
+        localStorage.setItem(HISTORY_KEY,JSON.stringify(history));
+        localStorage.setItem('doctorBrandApp.history.v1',JSON.stringify(history));
+        save();
+        renderHome();
+        renderHistory();
+        alert('Backup restored successfully. Your previous data is also saved on this device as a recovery backup.');
+      }catch(e){alert('Restore failed: '+e.message)}
+    };
+    reader.onerror=()=>alert('Could not read the selected backup file. Please choose the JSON backup again.');
+    reader.readAsText(file);
+  };
   makeControls();renderHistory();
   const d=$r('reportDate');if(d)d.addEventListener('change',()=>{history=prune(history);renderHistory()});
 })();
