@@ -59,6 +59,13 @@
       return false;
     }
   }
+  window.toggleReportEdit=function(){
+    const area=$r('reportOutput'),button=$r('editReport');
+    if(!area||!area.value.trim())return;
+    const editing=area.hasAttribute('readonly');
+    if(editing){area.removeAttribute('readonly');area.focus();button.textContent='Finish editing';$r('reportStatus').textContent='Editing enabled. Make your changes, then save the report to History.';}
+    else{area.setAttribute('readonly','readonly');button.textContent='Edit report';$r('saveReport').disabled=false;$r('copyReport').disabled=false;$r('reportStatus').textContent='Editing finished. Tap Save report to History to keep your changes.';}
+  };
   window.saveReportToHistory=function(){
     if(!$r('reportOutput')?.value.trim()){
       if($r('reportStatus'))$r('reportStatus').textContent='Generate the report first, then save it to History.';
@@ -107,7 +114,7 @@
       [['Doctors',(h.doctors||[]).length],['Reminders',(h.reminders||[]).length],['Pharmacies',(h.pharmacies||[]).length]].forEach(([label,value])=>{const s=document.createElement('span');s.innerHTML='<b>'+value+'</b> '+label;stats.appendChild(s)});
       const preview=document.createElement('p');preview.className='history-preview';preview.textContent=(h.doctors||[]).slice(0,3).join(' · ')||'No doctor names recorded';
       const actions=document.createElement('div');actions.className='history-actions';
-      const view=document.createElement('button');view.className='primary';view.textContent='View report';view.onclick=()=>{window.openReports();$r('reportDate').value=h.date;$r('reportGreeting').value=h.greeting||'Good Evening Sir,';$r('reminderNames').value=(h.reminders||[]).join('\n');$r('reportNames').value=(h.doctors||[]).join('\n');$r('pharmacyNames').value=(h.pharmacies||[]).join('\n');$r('reportOutput').value=h.text||'';$r('copyReport').disabled=!h.text;if($r('saveReport'))$r('saveReport').disabled=!h.text;$r('reportStatus').textContent='Loaded saved report for '+h.date};
+      const view=document.createElement('button');view.className='primary';view.textContent='View report';view.onclick=()=>{window.openReports();$r('reportDate').value=h.date;$r('reportGreeting').value=h.greeting||'Good Evening Sir,';$r('reminderNames').value=(h.reminders||[]).join('\n');$r('reportNames').value=(h.doctors||[]).join('\n');$r('pharmacyNames').value=(h.pharmacies||[]).join('\n');$r('reportOutput').value=h.text||'';$r('reportOutput').setAttribute('readonly','readonly');if($r('editReport')){$r('editReport').disabled=!h.text;$r('editReport').textContent='Edit report'}$r('copyReport').disabled=!h.text;if($r('saveReport'))$r('saveReport').disabled=!h.text;$r('reportStatus').textContent='Loaded saved report for '+h.date};
       const copy=document.createElement('button');copy.className='secondary';copy.textContent='Copy';copy.onclick=async()=>{try{await navigator.clipboard.writeText(h.text);copy.textContent='Copied ✓';setTimeout(()=>copy.textContent='Copy',1500)}catch(e){$r('reportOutput').value=h.text;$r('reportOutput').select();document.execCommand('copy');copy.textContent='Copied ✓';setTimeout(()=>copy.textContent='Copy',1500)}};
       actions.append(view,copy);item.append(top,stats,preview,actions);box.appendChild(item);
     });
@@ -124,7 +131,7 @@
     }
   };
   const originalGenerate=window.generateReport;
-  window.generateReport=function(){originalGenerate.apply(this,arguments);if($r('reportOutput').value){saveCurrentReport();if($r('saveReport'))$r('saveReport').disabled=false;$r('reportStatus').textContent+=' Saved in 7-day history.'}};
+  window.generateReport=function(){originalGenerate.apply(this,arguments);if($r('reportOutput').value){$r('reportOutput').setAttribute('readonly','readonly');if($r('editReport')){$r('editReport').disabled=false;$r('editReport').textContent='Edit report'}saveCurrentReport();if($r('saveReport'))$r('saveReport').disabled=false;$r('reportStatus').textContent+=' Saved in 7-day history.'}};
   const originalBackup=window.backupToPhone;
   window.backupToPhone=async function(){
     try{const payload={app:'Doctor Finding',version:2,createdAt:new Date().toISOString(),data:db,reportHistory:history};const file=new File([JSON.stringify(payload,null,2)],'doctor-finding-backup-'+dateKey()+'.json',{type:'application/json'});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Doctor Finding backup',text:'Save this backup file in your phone storage.'});return}const url=URL.createObjectURL(file);const a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);alert('Backup file created. Check your Downloads folder and keep a copy in your phone storage.')}catch(e){if(e.name!=='AbortError')alert('Could not create backup: '+e.message)}
