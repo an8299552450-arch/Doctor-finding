@@ -62,10 +62,34 @@
   window.toggleReportEdit=function(){
     const area=$r('reportOutput'),button=$r('editReport');
     if(!area||!area.value.trim())return;
-    const editing=area.hasAttribute('readonly');
-    if(editing){area.removeAttribute('readonly');area.focus();button.textContent='Finish editing';$r('reportStatus').textContent='Editing enabled. Make your changes, then save the report to History.';}
-    else{area.setAttribute('readonly','readonly');button.textContent='Edit report';$r('saveReport').disabled=false;$r('copyReport').disabled=false;$r('reportStatus').textContent='Editing finished. Tap Save report to History to keep your changes.';}
+    const isReadOnly=area.readOnly || area.hasAttribute('readonly');
+    if(isReadOnly){
+      area.readOnly=false;
+      area.removeAttribute('readonly');
+      area.disabled=false;
+      area.setAttribute('inputmode','text');
+      area.setAttribute('autocapitalize','sentences');
+      if(button)button.textContent='Finish editing';
+      if($r('saveReport'))$r('saveReport').disabled=false;
+      if($r('copyReport'))$r('copyReport').disabled=false;
+      if($r('reportStatus'))$r('reportStatus').textContent='Editing is ON. Tap inside the report if the keyboard does not open automatically, make your changes, then tap Finish editing.';
+      // Focus is triggered directly from the Edit button tap for mobile browsers.
+      area.focus();
+      try{const end=area.value.length;area.setSelectionRange(end,end)}catch(e){}
+      setTimeout(()=>{if(!area.readOnly){area.focus();try{const end=area.value.length;area.setSelectionRange(end,end)}catch(e){}}},120);
+    }else{
+      area.readOnly=true;
+      area.setAttribute('readonly','readonly');
+      if(button)button.textContent='Edit report';
+      if($r('saveReport'))$r('saveReport').disabled=false;
+      if($r('copyReport'))$r('copyReport').disabled=false;
+      if($r('reportStatus'))$r('reportStatus').textContent='Editing finished. Tap Save report to History to keep your changes.';
+    }
   };
+  $r('reportOutput')?.addEventListener('input',function(){
+    if($r('saveReport'))$r('saveReport').disabled=false;
+    if($r('reportStatus'))$r('reportStatus').textContent='Unsaved edits. Tap Save report to History.';
+  });
   window.saveReportToHistory=function(){
     if(!$r('reportOutput')?.value.trim()){
       if($r('reportStatus'))$r('reportStatus').textContent='Generate the report first, then save it to History.';
