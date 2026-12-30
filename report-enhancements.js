@@ -78,6 +78,14 @@
   }
   window.renderReportHistory=renderHistory;
   $r('historySearch')?.addEventListener('input',renderHistory);
+  const originalCopy=window.copyReportText;
+  window.copyReportText=async function(){
+    if(typeof originalCopy==='function')await originalCopy.apply(this,arguments);
+    if($r('reportOutput')?.value){
+      saveCurrentReport();
+      if($r('reportStatus'))$r('reportStatus').textContent='Report copied and automatically saved in 7-day history.';
+    }
+  };
   const originalGenerate=window.generateReport;
   window.generateReport=function(){originalGenerate.apply(this,arguments);if($r('reportOutput').value){saveCurrentReport();$r('reportStatus').textContent+=' Saved in 7-day history.'}};
   const originalBackup=window.backupToPhone;
