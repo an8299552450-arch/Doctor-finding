@@ -36,14 +36,39 @@
     return {date:$r('reportDate').value||dateKey(),greeting:$r('reportGreeting').value||'Good Evening Sir,',reminders:get('reminderNames'),doctors:get('reportNames'),pharmacies:get('pharmacyNames'),text:$r('reportOutput').value||''};
   }
   function saveCurrentReport(){
-    const x=capture();if(!x.text)return;
-    const item={id:x.date+'-'+Date.now(),date:x.date,greeting:x.greeting,reminders:x.reminders,doctors:x.doctors,pharmacies:x.pharmacies,text:x.text,savedAt:Date.now()};
-    history=history.filter(h=>h.date!==item.date);history.unshift(item);persist();
+    const x=capture();
+    if(!x.text.trim())return false;
+    // A date input must be stored as YYYY-MM-DD so the seven-day filter can read it reliably.
+    let reportDate=String(x.date||dateKey()).trim();
+    if(/^\\d{2}\\/\\d{2}\\/\\d{4}$/.test(reportDate)){
+      const [dd,mm,yyyy]=reportDate.split('/');
+      reportDate=yyyy+'-'+mm+'-'+dd;
+    }
+    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(reportDate))reportDate=dateKey();
+    const item={id:reportDate+'-'+Date.now(),date:reportDate,greeting:x.greeting,reminders:x.reminders,doctors:x.doctors,pharmacies:x.pharmacies,text:x.text,savedAt:Date.now()};
+    history=history.filter(h=>h.date!==item.date);
+    history.unshift(item);
+    try{
+      persist();
+      // Read back what was actually written, then refresh the visible counter/list.
+      history=prune(readHistory());
+      renderHistory();
+      return history.some(h=>h.date===reportDate&&h.text===x.text);
+    }catch(error){
+      if($r('reportStatus'))$r('reportStatus').textContent='Could not save report: '+error.message+' Check phone storage space.';
+      return false;
+    }
   }
   window.saveReportToHistory=function(){
-    if(!$r('reportOutput')?.value.trim()){$r('reportStatus').textContent='Generate the report first, then save it to History.';return}
-    saveCurrentReport();
-    $r('reportStatus').textContent='Report saved successfully in 7-day History.';
+    if(!$r('reportOutput')?.value.trim()){
+      if($r('reportStatus'))$r('reportStatus').textContent='Generate the report first, then save it to History.';
+      return;
+    }
+    const saved=saveCurrentReport();
+    if(saved){
+      if($r('saveReport'))$r('saveReport').disabled=false;
+      if($r('reportStatus'))$r('reportStatus').textContent='Report saved successfully. Saved reports: '+history.length+'/7.';
+    }
   };
   function analyzeReport(){
     const x=capture(),notes=[];
