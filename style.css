@@ -94,3 +94,23 @@ h2,h3{color:#392b20}.muted,small{color:#796b5b}
 .backup-tools small{color:#796b5b}
 .empty{border-color:#d8c4a8;color:#796b5b}
 @media(prefers-color-scheme:dark){:root{color-scheme:light}}
+
+
+/* FINAL THEME LOCK: keep the Royal Beige palette identical on every device */
+html{color-scheme:light!important;background:#f5efe5!important}
+body{background:#f5efe5!important;color:#34271d!important}
+.topbar,.bottom-nav{background:#fffaf2!important;color:#34271d!important}
+.topbar h1,.doctor-card b,h2,h3{color:#392b20!important}
+.muted,small{color:#796b5b!important}
+.search,input,select,textarea{background:#fffdf9!important;color:#392b20!important;border-color:#ddcdb8!important}
+.form-card,.doctor-card,.history-card{background:#fffaf3!important;color:#392b20!important;border-color:#e2d4c2!important}
+.secondary,.chip{background:#f4eadc!important;color:#65482f!important;border-color:#d8c4a8!important}
+.chip.active,.primary{background:linear-gradient(110deg,#805b3c,#b58a5d)!important;color:#fffaf2!important}
+.brand-card{background:linear-gradient(115deg,#ead8bd,#f5ead8 70%,#fffaf2)!important;color:#493523!important}
+.brand-card b{color:#493523!important}
+.bottom-nav button{color:#72583e!important}
+.bottom-nav span,.eyebrow,.back{color:#9b7048!important}
+.count-pill{background:#eee1ce!important;color:#785637!important}
+.bulk-remove-bar,.backup-tools,.suggestions{background:#fffaf3!important;color:#493523!important;border-color:#dfcfb9!important}
+.suggestion-item{background:#f6ecdf!important;color:#493523!important;border-color:#e2d2bd!important}
+.remove-selected,.remove-brand{background:#79543a!important;color:#fffaf2!important;border-color:#79543a!important}
