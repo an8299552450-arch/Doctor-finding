@@ -57,3 +57,40 @@ body{background:#f4efe5;color:#30271e}
 .remove-selected{border-color:#bd8e8e;background:#f7e9e6;color:#8a3932}
 .backup-tools{border-color:#dfcfb7;background:#fffaf1;color:#46331f}
 .backup-tools small{color:#817565}
+
+
+/* ROYAL BEIGE CLASSIC THEME */
+:root{color-scheme:light;--bg:#f5efe5;--panel:#fffaf2;--panel2:#efe4d4;--line:#dfcfb9;--purple:#8a6240;--pink:#b78a5a;--muted:#796b5b;--white:#34271d}
+body{background:linear-gradient(180deg,#f8f2e9 0%,#f2e9dc 100%);color:#34271d}
+.topbar{background:#fffaf2;border-bottom:1px solid #dfcfb9;box-shadow:0 3px 16px #6043230c}
+.brandmark,.doctor-avatar{background:linear-gradient(145deg,#c9a477,#8e6745);color:#fffaf2}
+.topbar h1{color:#34271d}.topbar h1 span{color:#9b7048}
+.eyebrow{color:#9a7048}.live-dot{color:#86613f;border-color:#d6c1a5;background:#f7efe3}
+h2,h3{color:#392b20}.muted,small{color:#796b5b}
+.primary{background:linear-gradient(120deg,#805b3c,#b58a5d);color:#fffaf2;box-shadow:0 4px 13px #805b3c24}
+.secondary{background:#f4eadc;border:1px solid #d8c4a8;color:#65482f}
+.search,input,select,textarea{background:#fffdf9;color:#392b20;border:1px solid #ddcdb8}
+.search:focus,input:focus,textarea:focus,select:focus{border-color:#a77d52;box-shadow:0 0 0 3px #a77d521c}
+.chip{border-color:#dfcfb9;background:#fffaf2;color:#72583e}
+.chip.active{background:linear-gradient(110deg,#8a6342,#c09a6d);color:#fff}
+.doctor-card{border:1px solid #e2d4c2;background:#fffaf3;box-shadow:0 5px 18px #6043230d}
+.doctor-card b{color:#392b20}.card-arrow{color:#a27a50}
+.count-pill{background:#eee1ce;color:#785637}
+.brand-card{background:linear-gradient(115deg,#ead8bd,#f5ead8 70%,#fffaf2);color:#493523;box-shadow:0 4px 13px #60432312;border:1px solid #dfc9aa}
+.brand-thumb{background:#f1e7d8}
+.brand-pill{border:1px solid #d5bea0;background:#fffaf2;color:#62472f}
+.remove-brand{background:#79543a;color:#fffaf2;border-color:#79543a}
+.remove-selected{background:#79543a;color:#fffaf2;border-color:#79543a}
+.form-card{border:1px solid #e0d0bb;background:#fffaf3;box-shadow:0 5px 20px #6043230b}
+#imgBox{background:#e8ddcf}
+.bottom-nav{background:#fffaf3;border-top:1px solid #dfcfb9;box-shadow:0 -4px 18px #6043230b}
+.bottom-nav button{color:#72583e}.bottom-nav span{color:#9b7048}
+.back{color:#8a6240}
+.suggestions{border-color:#d8c4a8;background:#fffaf3}
+.suggestion-item{border-color:#e2d2bd;background:#f6ecdf;color:#493523}
+.suggestion-item:active{background:#a27a50;color:white}
+.bulk-remove-bar,.backup-tools{border-color:#dfcfb9;background:#fffaf3;color:#493523}
+.bulk-remove-bar #selectedBrandCount,.selection-tip{color:#796b5b}
+.backup-tools small{color:#796b5b}
+.empty{border-color:#d8c4a8;color:#796b5b}
+@media(prefers-color-scheme:dark){:root{color-scheme:light}}
