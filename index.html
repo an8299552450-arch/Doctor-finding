@@ -11,7 +11,7 @@
 <section id="home" class="screen">
  <div class="page-heading"><div><p class="eyebrow">DIRECTORY</p><h2>Doctors</h2><p class="muted">Find doctors and manage their associated brands.</p></div><div class="heading-actions"><button class="secondary" onclick="openAdd('brand')">＋ Add brand</button><button class="primary" onclick="openAdd('doctor')">＋ Add doctor</button></div></div>
  <input id="search" class="search" type="search" placeholder="Search doctor name…" aria-label="Search doctors">
- <div class="backup-tools"><div><b>Phone backup</b><small>Automatic local backup + export a copy to your phone.</small></div><button class="secondary" type="button" onclick="backupToPhone()">Save backup</button><button class="secondary" type="button" onclick="document.getElementById('restoreBackupFile').click()">Restore</button><input id="restoreBackupFile" type="file" accept="application/json,.json" hidden onchange="restoreFromPhone(this.files[0]);this.value=''"></div>
+ <div class="backup-tools"><div><b>Phone backup</b><small>Automatic local backup + export a copy to your phone.</small></div><button class="secondary" type="button" onclick="backupToPhone()">Save backup</button><button class="secondary" type="button" onclick="restoreSafetyBackup()">Recover previous data</button><button class="secondary" type="button" onclick="document.getElementById('restoreBackupFile').click()">Restore</button><input id="restoreBackupFile" type="file" accept="application/json,.json" hidden onchange="restoreFromPhone(this.files[0]);this.value=''"></div>
  <div id="chips" class="chips"></div><div id="doctorList" class="doctor-grid"></div>
  <p class="powered-by">Powered by Rishu</p>
 </section>
